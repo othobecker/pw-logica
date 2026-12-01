@@ -2,11 +2,14 @@ import glob
 import os
 import platform
 import random
+import subprocess
+import webbrowser
 import tkinter as tk
 
 # ----------------- CONFIGURAÇÃO -----------------
 DESLIGAR_DE_VERDADE = True   # True = desliga o PC na hora, sem aviso (salve tudo antes!)
 PASTA_MEMES = "memes"        # opcional: coloque imagens .png/.gif aqui e elas entram nos popups
+VIDEO_URL = "https://www.youtube.com/watch?v=SWDaqZDNbsM&list=RDSWDaqZDNbsM&start_radio=1"
 # -------------------------------------------------
 
 VIRUS = [
@@ -127,6 +130,29 @@ def criar_popup():
     (popup_meme if random.random() < 0.45 else popup_virus)()
 
 
+def abrir_video():
+    # Tenta abrir em modo "kiosk" (bem tela cheia, sem abas/barra) no Chrome/Edge;
+    # se não achar nenhum desses, cai no navegador padrão normal.
+    sistema = platform.system()
+    candidatos = []
+    if sistema == "Windows":
+        candidatos = [
+            r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        ]
+    elif sistema == "Darwin":
+        candidatos = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    else:
+        candidatos = ["/usr/bin/google-chrome", "/usr/bin/chromium-browser", "/usr/bin/chromium"]
+
+    for caminho in candidatos:
+        if os.path.exists(caminho):
+            subprocess.Popen([caminho, "--kiosk", "--new-window", VIDEO_URL])
+            return
+    webbrowser.open(VIDEO_URL)
+
+
 def comando_desligar():
     sistema = platform.system()
     if sistema == "Windows":
@@ -169,5 +195,6 @@ def cancelar(event=None):
 
 root.bind_all("<Escape>", cancelar)
 print("Pegadinha iniciada! ESC cancela enquanto os popups estão aparecendo.")
-tick()
+abrir_video()
+root.after(500, tick)
 root.mainloop()
