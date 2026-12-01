@@ -1,15 +1,27 @@
+# def saudacao ():
+#     print("Olá")
+#     print("Tudo bem?")
+
+# saudacao()
+# saudacao()
+
 import glob
 import os
 import platform
 import random
+import shutil
 import subprocess
-import webbrowser
 import tkinter as tk
+import webbrowser
 
 # ----------------- CONFIGURAÇÃO -----------------
-DESLIGAR_DE_VERDADE = True   # True = desliga o PC na hora, sem aviso (salve tudo antes!)
+# ATENÇÃO: com DESLIGAR_DE_VERDADE = True, o PC desliga de verdade no final,
+# sem nenhum aviso adicional. Salve tudo antes de rodar o script!
+DESLIGAR_DE_VERDADE = True
 PASTA_MEMES = "memes"        # opcional: coloque imagens .png/.gif aqui e elas entram nos popups
 VIDEO_URL = "https://www.youtube.com/watch?v=SWDaqZDNbsM&list=RDSWDaqZDNbsM&start_radio=1"
+POPUPS_AO_FECHAR = 11        # quantos popups novos nascem ao fechar um
+TOCAR_SOM = True             # bipe de susto a cada popup novo (Windows; bell no terminal fora dele)
 # -------------------------------------------------
 
 VIRUS = [
@@ -43,8 +55,8 @@ MEMES = [
 ]
 
 CORES = ["#c00000", "#0000a8", "#007a00", "#b36b00", "#7a00a8", "#00808f", "#d6006f", "#333333"]
-LARGURA, ALTURA = 300, 110
-MEME_W, MEME_H = 300, 270
+LARGURA, ALTURA = 500, 300
+MEME_W, MEME_H = 500, 270
 
 root = tk.Tk()
 root.withdraw()
@@ -66,6 +78,20 @@ cancelado = False
 delay = 400
 
 
+def tocar_som():
+    """Bipe curto ao abrir cada popup. Silencioso se TOCAR_SOM = False ou se falhar."""
+    if not TOCAR_SOM:
+        return
+    try:
+        if platform.system() == "Windows":
+            import winsound
+            winsound.Beep(random.randint(600, 1800), 120)
+        else:
+            print("\a", end="", flush=True)
+    except Exception:
+        pass
+
+
 def posicao(w, h):
     return random.randint(0, max(0, tela_w - w)), random.randint(0, max(0, tela_h - h))
 
@@ -77,29 +103,32 @@ def texto_meme(canvas, x, y, texto, tam):
     canvas.create_text(x, y, text=texto, font=fonte, fill="white", width=280)
 
 
+def criar_janela_base(largura, altura, titulo, cor):
+    """Cria e posiciona a janela Toplevel compartilhada pelos dois tipos de popup."""
+    x, y = posicao(largura, altura)
+    w = tk.Toplevel(root)
+    w.title(titulo)
+    w.geometry(f"{largura}x{altura}+{x}+{y}")
+    w.configure(bg=cor)
+    w.attributes("-topmost", True)
+    w.after(50, w.focus_force)  # tenta recuperar o foco do navegador em modo kiosk
+    return w
+
+
 def popup_virus():
     titulo, texto = random.choice(VIRUS)
     cor = random.choice(CORES)
-    x, y = posicao(LARGURA, ALTURA)
-    w = tk.Toplevel(root)
-    w.title(titulo)
-    w.geometry(f"{LARGURA}x{ALTURA}+{x}+{y}")
-    w.configure(bg=cor)
-    w.attributes("-topmost", True)
+    w = criar_janela_base(LARGURA, ALTURA, titulo, cor)
     tk.Label(w, text="⚠ " + titulo, bg=cor, fg="white", font=("Arial", 12, "bold")).pack(pady=(10, 2))
     tk.Label(w, text=texto, bg=cor, fg="white", wraplength=270, font=("Arial", 10)).pack()
     ligar_fechar(w, tk.Button(w, text="OK", width=8))
     janelas.append(w)
+    tocar_som()
 
 
 def popup_meme():
     cor = random.choice(CORES)
-    x, y = posicao(MEME_W, MEME_H)
-    w = tk.Toplevel(root)
-    w.title("😂 MEME.exe")
-    w.geometry(f"{MEME_W}x{MEME_H}+{x}+{y}")
-    w.configure(bg=cor)
-    w.attributes("-topmost", True)
+    w = criar_janela_base(MEME_W, MEME_H, "😂 MEME.exe", cor)
     c = tk.Canvas(w, width=MEME_W, height=MEME_H - 40, bg=cor, highlightthickness=0)
     c.pack()
     if imagens and random.random() < 0.6:
@@ -113,14 +142,15 @@ def popup_meme():
         texto_meme(c, MEME_W // 2, MEME_H - 75, baixo, 18)
     ligar_fechar(w, tk.Button(w, text="OK", width=8))
     janelas.append(w)
+    tocar_som()
 
 
 def ligar_fechar(w, botao):
     def fechar():
         w.destroy()
-        if not cancelado:      # fechar um popup faz nascerem dois!
-            criar_popup()
-            criar_popup()
+        if not cancelado:      # fechar um popup faz nascerem vários!
+            for _ in range(POPUPS_AO_FECHAR):
+                criar_popup()
     botao.config(command=fechar)
     botao.pack(pady=6)
     w.protocol("WM_DELETE_WINDOW", fechar)
@@ -130,26 +160,47 @@ def criar_popup():
     (popup_meme if random.random() < 0.45 else popup_virus)()
 
 
-def abrir_video():
-    # Tenta abrir em modo "kiosk" (bem tela cheia, sem abas/barra) no Chrome/Edge;
-    # se não achar nenhum desses, cai no navegador padrão normal.
+def encontrar_navegador_kiosk():
+    """Procura um Chrome/Chromium/Edge para abrir o vídeo em modo kiosk.
+    Retorna o comando pronto para subprocess.Popen, ou None se não achar nada."""
     sistema = platform.system()
-    candidatos = []
+
     if sistema == "Windows":
         candidatos = [
             r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+            r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         ]
-    elif sistema == "Darwin":
-        candidatos = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
-    else:
-        candidatos = ["/usr/bin/google-chrome", "/usr/bin/chromium-browser", "/usr/bin/chromium"]
+        for caminho in candidatos:
+            if os.path.exists(caminho):
+                return [caminho, "--kiosk", "--new-window", VIDEO_URL]
+        return None
 
-    for caminho in candidatos:
-        if os.path.exists(caminho):
-            subprocess.Popen([caminho, "--kiosk", "--new-window", VIDEO_URL])
+    if sistema == "Darwin":
+        if os.path.exists("/Applications/Google Chrome.app"):
+            return ["open", "-a", "Google Chrome", "--args", "--kiosk", VIDEO_URL]
+        return None
+
+    # Linux: procura no PATH (cobre instalações via apt, snap, etc.) e, por
+    # último, tenta o Chromium via Flatpak.
+    for nome in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        caminho = shutil.which(nome)
+        if caminho:
+            return [caminho, "--kiosk", "--new-window", VIDEO_URL]
+    if shutil.which("flatpak"):
+        return ["flatpak", "run", "org.chromium.Chromium", "--kiosk", VIDEO_URL]
+    return None
+
+
+def abrir_video():
+    comando = encontrar_navegador_kiosk()
+    if comando:
+        try:
+            subprocess.Popen(comando)
             return
+        except OSError as erro:
+            print(f"Não consegui abrir em modo kiosk ({erro}); usando o navegador padrão.")
     webbrowser.open(VIDEO_URL)
 
 
@@ -168,10 +219,27 @@ def tela_final():
     final.attributes("-fullscreen", True)
     final.attributes("-topmost", True)
     final.focus_force()
-    if DESLIGAR_DE_VERDADE:
-        root.after(800, lambda: os.system(comando_desligar()))
-    else:
-        root.after(3000, root.destroy)
+
+    barra = tk.Canvas(final, width=400, height=24, bg="black", highlightthickness=1,
+                       highlightbackground="white")
+    barra.place(relx=0.5, rely=0.5, anchor="center")
+    tk.Label(final, text="Finalizando...", bg="black", fg="white",
+             font=("Consolas", 11)).place(relx=0.5, rely=0.46, anchor="center")
+
+    def animar(progresso=0):
+        barra.delete("all")
+        barra.create_rectangle(0, 0, 4 * progresso, 24, fill="#00c04b", outline="")
+        if progresso < 100:
+            root.after(25, animar, progresso + 2)
+        elif DESLIGAR_DE_VERDADE:
+            try:
+                os.system(comando_desligar())
+            except Exception as erro:
+                print(f"Não consegui desligar automaticamente: {erro}")
+        else:
+            root.after(500, root.destroy)
+
+    animar()
 
 
 def tick():
