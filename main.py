@@ -28,40 +28,34 @@
 # print(f"Metade: {meio}")
 
 
-nomedoproduto = input("Escolha um produto: ")
+# nomedoproduto = input("Escolha um produto: ")
+# preco = float(input("Preço do produto: "))
+# quantia = int(input("Quanto produtos? "))
+# precofinal = preco * quantia
 
-preco = float(input("Preço do produto: "))
+# print(f"Você irá pagar {precofinal} em {quantia} unidades de {nomedoproduto}")
 
-quantia = int(input("Quanto produtos? "))
+# nomedoproduto3 = input("Escolha um produto: ")
+# preco3 = float(input("Preço do produto:"))
+# quantia3 = int(input("Quanto produtos? "))
+# precofinal3 = preco3 * quantia3
 
-precofinal = preco * quantia
+# print(f"Você irá pagar {precofinal3} em {quantia3} unidades de {nomedoproduto3}")
 
-print(f"Você irá pagar {precofinal} em {quantia} unidades de {nomedoproduto}")
+# nomedoproduto2 = input("Escolha um produto: ")
+# preco2 = float(input("Preço do produto:"))
+# quantia2 = int(input("Quanto produtos? "))
+# precofinal2 = preco2 * quantia2
 
-nomedoproduto3 = input("Escolha um produto: ")
-
-preco3 = float(input("Preço do produto:"))
-
-quantia3 = int(input("Quanto produtos? "))
-
-precofinal3 = preco3 * quantia3
-
-print(f"Você irá pagar {precofinal3} em {quantia3} unidades de {nomedoproduto3}")
-
-
-
-nomedoproduto2 = input("Escolha um produto: ")
-
-preco2 = float(input("Preço do produto:"))
-
-quantia2 = int(input("Quanto produtos? "))
-
-precofinal2 = preco2 * quantia2
-
-print(f"Você irá pagar {precofinal2} em {quantia2} unidades de {nomedoproduto2}")
+# print(f"Você irá pagar {precofinal2} em {quantia2} unidades de {nomedoproduto2}")
 
 
 
+salario = float(input("Digite seu salário: R$"))
 
-                
+porcento = 0.15 * salario
+
+bonus = salario + porcento
+
+print(f"Seu salario será de: R${bonus:.2f}")
 
