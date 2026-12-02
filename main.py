@@ -1,71 +1,38 @@
-# # numero = float(input("Digite um número aleatório: "))
+c = float(input("Digite uma temperatura em Celcius: "))
 
-# # dobro = numero * 2
-# # triplo = numero * 3
-# # metade = numero * 0.5
+fahrenheit = (c * 1.8) + 32
 
-# # print(f"O seu número é {numero}, logo, seu dobro é {dobro}, seu triplo é {triplo} e a sua metade é {metade}!")
+print(input(f"{fahrenheit}°F"))
 
+f = float(input("Digite uma temperatura em Fahrenheit: "))
 
-# # def dobro(numero):
-# #     return numero * 2
-    
-# # def triplo(numero):
-# #   return numero * 3
+Celcius =  (f - 32) /  1.8
 
-# # def metade(numero):
-# #     return numero * 0.5
+print(input(f"{Celcius}°C"))
 
-# # numero = float(input("Digite um valor: "))
+k = float(input("Digite uma temperatura em Celcius: "))
 
+Kelvin = k + 273.15
 
-# # dois = dobro(numero)
-# # tres = triplo(numero)
-# # meio = metade(numero)
+if k == (-273.15):
+    print(input("Zero absoluto"))
 
-# # print(f"Dobro: {dois}")
-# # print(f"Triplo: {tres}")
-# # print(f"Metade: {meio}")
+else:
 
+    print(input(f"{Kelvin}°K"))
 
-# # nomedoproduto = input("Escolha um produto: ")
-# # preco = float(input("Preço do produto: "))
-# # quantia = int(input("Quanto produtos? "))
-# # precofinal = preco * quantia
+k2 = float(input("Digite uma temperatura em Fahrenheit: "))
 
-# # print(f"Você irá pagar {precofinal} em {quantia} unidades de {nomedoproduto}")
+kelvin2 = ((f - 32) / 1.8) + 273.15
 
-# # nomedoproduto3 = input("Escolha um produto: ")
-# # preco3 = float(input("Preço do produto:"))
-# # quantia3 = int(input("Quanto produtos? "))
-# # precofinal3 = preco3 * quantia3
+print(input(f"{kelvin2}°K"))
 
-# # print(f"Você irá pagar {precofinal3} em {quantia3} unidades de {nomedoproduto3}")
+c2 = float(input("Digite uma temperatura em Kelvin: "))
 
-# # nomedoproduto2 = input("Escolha um produto: ")
-# # preco2 = float(input("Preço do produto:"))
-# # quantia2 = int(input("Quanto produtos? "))
-# # precofinal2 = preco2 * quantia2
+celcius2 = c2 - 273.15 
+print(f"{celcius2}°C")
 
-# # print(f"Você irá pagar {precofinal2} em {quantia2} unidades de {nomedoproduto2}")
+f2 = float(input("Digite uma temperatura em Kelvin: "))
 
-
-
-# salario = float(input("Digite seu salário: R$"))
-
-# porcento = 0.15 * salario
-
-# bonus = salario + porcento
-
-# print(f"Seu salario será de: R${bonus:.2f}")
-
-
-def bonus(salario):
-    return salario * 0.15
-
-salario = float(input("Digite seu salário: "))
-
-
-salariofinal = bonus(salario) + salario
-
-print(f"Seu salário com o bonus é de {salariofinal}")
+fahrenheit2 = ((c * 1.8) + 32) - 273.15
+print(f"{fahrenheit2}°F")
